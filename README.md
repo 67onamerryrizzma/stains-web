@@ -8,8 +8,8 @@ Needs Node.js 20.19+ or 22.12+.
     npm run build     # type check, then output in dist/
     npm run preview   # serve the built site locally
 
-To load API data locally, copy `.env.example` to `.env`, set `API_ORIGIN` to your
-live site or bot API, then restart the dev server.
+Locally, `/api` requests are forwarded to https://stains.bot. To use another
+server, copy `.env.example` to `.env`, set `API_ORIGIN` and restart.
 
 Each page has its own HTML file. To add a page, create its HTML file and add it to
 `input` in `vite.config.ts`.
@@ -53,18 +53,11 @@ Edit `src/config.ts`.
   12 largest, so only return servers that agreed to be listed.
 - Page titles and the meta description are in each page's HTML file.
 
-## API formats
-These are assumptions. Adjust `src/lib/api.ts` if yours differ.
+## API
+Commands and status are read by `src/lib/api.ts`. In the status response, `ping`
+is shown as milliseconds, and `uptime` may be seconds or a start timestamp.
 
-`/api/commands`: a list, `{ "commands": [...] }`, or an object keyed by group.
-
-    { "name": "example", "group": "General", "description": "...", "usage": "<arg>", "aliases": [] }
-
-`/api/status` (latency in milliseconds, uptime in seconds or as text)
-
-    { "online": true, "latency": 42, "uptime": 3600, "servers": 1, "users": 1,
-      "shards": [{ "id": 0, "online": true, "latency": 42, "servers": 1 }] }
-
-`/api/servers`: a list or `{ "servers": [...] }`
+The format of `/api/servers` is assumed (`src/lib/servers.ts`). It is a list or
+`{ "servers": [...] }` of:
 
     { "name": "...", "iconUrl": "https://...", "members": 1 }

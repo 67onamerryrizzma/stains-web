@@ -11,12 +11,13 @@ const pages = {
 
 export default defineConfig(({ mode }) => {
   // API_ORIGIN comes from .env or the shell. It is only used by the local servers.
-  const { API_ORIGIN } = loadEnv(mode, import.meta.dirname, "API_");
+  const { API_ORIGIN = "https://stains.bot" } = loadEnv(mode, import.meta.dirname, "API_");
 
   return {
     appType: "mpa",
+    resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
     server: {
-      proxy: API_ORIGIN ? { "/api": { target: API_ORIGIN, changeOrigin: true } } : undefined,
+      proxy: { "/api": { target: API_ORIGIN, changeOrigin: true } },
     },
     build: {
       rolldownOptions: {

@@ -1,4 +1,5 @@
 import { BOT_NAME, CONTACT_EMAIL, INVITE_URL, PREMIUM_PERKS, SUPPORT_URL } from "./config";
+import { fetchStatus } from "./lib/api";
 import { h, link, optionalImage } from "./lib/dom";
 import { icon as glyph, navIcon, type IconName } from "./lib/icons";
 
@@ -7,6 +8,23 @@ export type PageId = "home" | "commands" | "status" | "premium";
 function navLink(href: string, label: string, icon: IconName): HTMLAnchorElement {
   const a = link(href, label);
   a.prepend(navIcon(icon));
+  return a;
+}
+
+/** Uses public/logo.png if present, otherwise the bot's avatar from the status API. */
+function brand(): HTMLElement {
+  const a = h("a", { href: "/", class: "brand" }, BOT_NAME);
+  const img = h("img", { alt: "", class: "logo" });
+  img.addEventListener("error", () => {
+    img.remove();
+    fetchStatus()
+      .then(({ avatar_url }) => {
+        if (avatar_url) a.prepend(optionalImage(avatar_url, "logo round"));
+      })
+      .catch((err) => console.warn(err));
+  });
+  img.src = "/logo.png";
+  a.prepend(img);
   return a;
 }
 
@@ -32,7 +50,7 @@ export function renderHeader(current: PageId): HTMLElement {
     "header",
     { class: "top" },
     // Put your logo at public/logo.png.
-    h("a", { href: "/", class: "brand" }, optionalImage("/logo.png", "logo"), BOT_NAME),
+    brand(),
     nav,
     invite,
   );

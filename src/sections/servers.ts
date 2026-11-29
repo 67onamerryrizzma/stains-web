@@ -1,5 +1,5 @@
 import { BOT_NAME, SHOWCASE_SERVERS } from "../config";
-import { fetchServers, type Server } from "../lib/api";
+import { fetchServers, type Server } from "@/lib/servers";
 import { formatNumber, h } from "../lib/dom";
 import { sectionHead } from "./head";
 

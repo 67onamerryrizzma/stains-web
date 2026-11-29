@@ -1,6 +1,10 @@
 import { BOT_NAME, PREMIUM_PERKS, STATS, SUPPORT_URL } from "../config";
 import { fetchStatus } from "../lib/api";
 import { formatNumber, h, link, optionalImage } from "../lib/dom";
+import { giveawaySection } from "../sections/giveaways";
+import { musicSection } from "../sections/music";
+import { serversSection } from "../sections/servers";
+import { testimonialsSection } from "../sections/testimonials";
 
 function hero(): HTMLElement {
   // Premium page once perks are listed; until then, buyers go to the support server.
@@ -50,5 +54,7 @@ function reach(): HTMLElement {
 }
 
 export function renderHome(main: HTMLElement): void {
-  main.append(hero());
+  main.append(hero(), serversSection(), musicSection(), giveawaySection());
+  const quotes = testimonialsSection();
+  if (quotes) main.append(quotes);
 }

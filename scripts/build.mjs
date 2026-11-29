@@ -8,7 +8,6 @@ const dev = process.argv.includes("--dev");
 const pages = [
   ["", "home", "stains"],
   ["commands", "commands", "Commands | stains"],
-  ["servers", "servers", "Servers | stains"],
   ["status", "status", "Status | stains"],
   ["premium", "premium", "Premium | stains"],
 ];
@@ -61,7 +60,7 @@ if (!dev) {
 
   // Set API_ORIGIN to your live site or local bot API, e.g. http://localhost:8080
   const apiOrigin = process.env.API_ORIGIN;
-  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".otf": "font/otf", ".png": "image/png" };
+  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".otf": "font/otf", ".png": "image/png", ".jpg": "image/jpeg" };
 
   createServer(async (req, res) => {
     const { pathname, search } = new URL(req.url, "http://localhost");

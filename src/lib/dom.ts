@@ -24,7 +24,8 @@ export function link(href: string, label: string, className = ""): HTMLAnchorEle
 
 /** An image that removes itself if the file hasn't been added yet. */
 export function optionalImage(src: string, className: string): HTMLImageElement {
-  const img = h("img", { class: className, alt: "" });
+  const img = h("img", { alt: "" });
+  if (className) img.className = className;
   img.addEventListener("error", () => img.remove());
   img.src = src;
   return img;

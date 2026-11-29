@@ -8,7 +8,7 @@ Needs Node.js 20.19+ or 22.12+.
     npm run build     # type check, then output in dist/
     npm run preview   # serve the built site locally
 
-Locally, `/api` requests are forwarded to https://stains.bot. To use another
+Locally, `/api` requests are forwarded to https://bucket.stains.rocks. To use another
 server, copy `.env.example` to `.env`, set `API_ORIGIN` and restart.
 
 Each page has its own HTML file. To add a page, create its HTML file and add it to
@@ -16,7 +16,7 @@ Each page has its own HTML file. To add a page, create its HTML file and add it 
 
 ## Deploying
 Serve `dist/` at the root of your domain. `/api/commands`, `/api/status` and
-`/api/servers` must be on the same domain (reverse proxy them to your bot).
+`/api/servers` are requested on the site's own domain and forwarded to your API.
 `API_ORIGIN` only applies to the local dev and preview servers.
 
 ## Your images
@@ -37,12 +37,8 @@ support server until `PREMIUM_PERKS` has entries, then the Premium page.
 set to "Other" publishes `public/`, which has no home page, so you get a 404.
 If this folder is inside a bigger repository, set it as the project's Root Directory.
 
-The `/api/...` paths also need to work on Vercel. If your API runs on another server,
-add this to `vercel.json`, using your API's address (not the website's own):
-
-    "rewrites": [{ "source": "/api/:path*", "destination": "https://your-api.example/api/:path*" }]
-
-Because `trailingSlash` is on, check that the API paths still respond after deploying.
+`vercel.json` forwards `/api/...` to https://bucket.stains.rocks. If the API moves,
+change it there and in `vite.config.ts`. Other hosts need the same forwarding rule.
 
 ## Settings
 Edit `src/config.ts`.

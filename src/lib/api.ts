@@ -26,8 +26,11 @@ export function displayGroup(name: string) {
   return name.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-const cleanUsage = (u?: string) =>
-  `${DEFAULT_PREFIX}${(u ?? "").replace(PLACEHOLDER, "").trim()}`;
+const cleanUsage = (u?: string) => {
+  const text = (u ?? "").replace(PLACEHOLDER, "").trim();
+  // The API may already include the prefix, so don't add a second one.
+  return text.startsWith(DEFAULT_PREFIX) ? text : `${DEFAULT_PREFIX}${text}`;
+};
 
 // inherited = the parent command is premium, so its subcommands are too
 function normCommand(c: RawCommand, inherited = false): Command {

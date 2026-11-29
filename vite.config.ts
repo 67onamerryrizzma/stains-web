@@ -11,7 +11,7 @@ const pages = {
 
 export default defineConfig(({ mode }) => {
   // API_ORIGIN comes from .env or the shell. It is only used by the local servers.
-  const { API_ORIGIN = "https://stains.bot" } = loadEnv(mode, import.meta.dirname, "API_");
+  const { API_ORIGIN = "https://bucket.stains.rocks" } = loadEnv(mode, import.meta.dirname, "API_");
 
   return {
     appType: "mpa",

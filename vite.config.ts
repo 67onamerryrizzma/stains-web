@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 
 const pages = {
   home: "index.html",
@@ -15,6 +16,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     appType: "mpa",
+    plugins: [tailwindcss()],
     resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
     server: {
       proxy: { "/api": { target: API_ORIGIN, changeOrigin: true } },

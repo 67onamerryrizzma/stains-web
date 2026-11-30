@@ -100,7 +100,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -156,7 +156,7 @@
   border-radius: 8px;
   background: none;
   box-shadow: none;
-  color: #71717a;
+  color: #a1a1aa;
   font-size: .75rem;
   cursor: pointer;
 }

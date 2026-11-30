@@ -1,4 +1,4 @@
-/* A music player that plays each track's audio and shows its artwork. */
+/* A music player that plays each track's audio and shows its artwork and waveform. */
 import { h, optionalImage } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { sectionHead } from "./head";
@@ -27,6 +27,59 @@ const SERVICES: [string, string][] = [
   ["SoundCloud", "#ff6a1a"],
 ];
 const BARS = 90;
+const SEEK_STEP = 5; // seconds, for arrow keys
+
+// Placeholder shape shown until a track's real waveform has been analysed
+// (or if it can't be, e.g. the file blocks cross-origin fetches).
+const FALLBACK_HEIGHTS = Array.from({ length: BARS }, (_, i) =>
+  Math.round(18 + Math.abs(Math.sin(i * 0.9) * 40 + Math.sin(i * 0.23) * 42)),
+);
+
+const peaksCache = new Map<string, number[]>();
+let audioContext: AudioContext | undefined;
+
+/** Reduces decoded audio to one loudness value (10-100) per bar. */
+function computePeaks(buffer: AudioBuffer): number[] {
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
+  const size = Math.max(1, Math.floor(buffer.length / BARS));
+  const stride = Math.max(1, Math.floor(size / 400));
+  const levels: number[] = [];
+
+  for (let i = 0; i < BARS; i++) {
+    const start = i * size;
+    const end = Math.min(buffer.length, start + size);
+    let sum = 0;
+    let count = 0;
+    for (const data of channels) {
+      for (let j = start; j < end; j += stride) {
+        const v = data[j] ?? 0;
+        sum += v * v;
+        count++;
+      }
+    }
+    levels.push(count ? Math.sqrt(sum / count) : 0);
+  }
+
+  const max = Math.max(...levels);
+  if (max === 0) return FALLBACK_HEIGHTS;
+  return levels.map((v) => Math.round(10 + 90 * Math.pow(v / max, 0.85)));
+}
+
+async function loadPeaks(src: string): Promise<number[] | undefined> {
+  const cached = peaksCache.get(src);
+  if (cached) return cached;
+  try {
+    const response = await fetch(src);
+    if (!response.ok) return undefined;
+    if (!audioContext) audioContext = new AudioContext();
+    const buffer = await audioContext.decodeAudioData(await response.arrayBuffer());
+    const peaks = computePeaks(buffer);
+    peaksCache.set(src, peaks);
+    return peaks;
+  } catch {
+    return undefined;
+  }
+}
 
 const time = (s: number) => {
   const safe = Number.isFinite(s) && s > 0 ? s : 0;
@@ -46,6 +99,7 @@ function control(label: string, name: Parameters<typeof icon>[0], className = ""
 export function musicSection(): HTMLElement {
   let current = 0;
   let shuffle = false;
+  let dragging = false;
 
   const audio = new Audio();
   audio.preload = "metadata";
@@ -54,11 +108,19 @@ export function musicSection(): HTMLElement {
   const art = h("div", {});
   const artist = h("p", { class: "artist" });
   const title = h("h3", {});
-  const bars = Array.from({ length: BARS }, (_, i) => {
+  const bars = Array.from({ length: BARS }, () => {
     const bar = h("i", {});
-    bar.style.height = `${Math.round(18 + Math.abs(Math.sin(i * 0.9) * 40 + Math.sin(i * 0.23) * 42))}%`;
+    bar.style.transition = "height 0.35s ease";
     return bar;
   });
+  const wave = h(
+    "div",
+    { class: "wave", role: "slider", tabindex: "0", "aria-label": "Seek", "aria-valuemin": "0", "aria-valuenow": "0", "aria-valuemax": "0" },
+    ...bars,
+  );
+  wave.style.cursor = "pointer";
+  wave.style.touchAction = "pan-y";
+  wave.style.userSelect = "none";
   const passed = h("span", {});
   const left = h("span", {});
 
@@ -79,12 +141,22 @@ export function musicSection(): HTMLElement {
     return row;
   });
 
+  const setBars = (heights: number[]) => {
+    bars.forEach((bar, i) => {
+      bar.style.height = `${heights[i] ?? 10}%`;
+    });
+  };
+
   const progress = () => {
     const duration = audio.duration;
-    const ratio = Number.isFinite(duration) && duration > 0 ? audio.currentTime / duration : 0;
+    const known = Number.isFinite(duration) && duration > 0;
+    const ratio = known ? audio.currentTime / duration : 0;
     bars.forEach((bar, i) => bar.classList.toggle("on", i / BARS < ratio));
     passed.textContent = time(audio.currentTime);
-    left.textContent = `-${time(Number.isFinite(duration) ? duration - audio.currentTime : 0)}`;
+    left.textContent = `-${time(known ? duration - audio.currentTime : 0)}`;
+    wave.setAttribute("aria-valuemax", String(known ? Math.round(duration) : 0));
+    wave.setAttribute("aria-valuenow", String(Math.round(audio.currentTime)));
+    wave.setAttribute("aria-valuetext", `${time(audio.currentTime)} of ${time(known ? duration : 0)}`);
   };
 
   const setPlaying = (playing: boolean) => {
@@ -94,6 +166,20 @@ export function musicSection(): HTMLElement {
 
   const begin = () => {
     audio.play().catch(() => setPlaying(false));
+  };
+
+  const seekToTime = (seconds: number) => {
+    const duration = audio.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    audio.currentTime = Math.min(duration, Math.max(0, seconds));
+    progress();
+  };
+
+  const seekToPointer = (clientX: number) => {
+    const rect = wave.getBoundingClientRect();
+    if (rect.width === 0 || !Number.isFinite(audio.duration)) return;
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    seekToTime(ratio * audio.duration);
   };
 
   // `shouldPlay` defaults to keeping whatever state the player is in now.
@@ -107,6 +193,15 @@ export function musicSection(): HTMLElement {
     artist.textContent = track.artist;
     title.textContent = track.title;
     rows.forEach((row, n) => row.setAttribute("aria-current", String(n === current)));
+
+    const cached = peaksCache.get(track.src);
+    setBars(cached ?? FALLBACK_HEIGHTS);
+    if (!cached) {
+      void loadPeaks(track.src).then((peaks) => {
+        if (peaks && TRACKS[current] === track) setBars(peaks);
+      });
+    }
+
     progress();
     if (shouldPlay) begin();
     else setPlaying(false);
@@ -124,6 +219,45 @@ export function musicSection(): HTMLElement {
   audio.addEventListener("pause", () => setPlaying(false));
   audio.addEventListener("error", () => setPlaying(false));
   audio.addEventListener("ended", () => skip(1, true));
+
+  // Click or drag on the waveform to seek.
+  wave.addEventListener("pointerdown", (e: PointerEvent) => {
+    dragging = true;
+    wave.setPointerCapture(e.pointerId);
+    seekToPointer(e.clientX);
+  });
+  wave.addEventListener("pointermove", (e: PointerEvent) => {
+    if (dragging) seekToPointer(e.clientX);
+  });
+  const release = (e: PointerEvent) => {
+    dragging = false;
+    if (wave.hasPointerCapture(e.pointerId)) wave.releasePointerCapture(e.pointerId);
+  };
+  wave.addEventListener("pointerup", release);
+  wave.addEventListener("pointercancel", release);
+
+  // Keyboard seeking for accessibility.
+  wave.addEventListener("keydown", (e: KeyboardEvent) => {
+    switch (e.key) {
+      case "ArrowRight":
+      case "ArrowUp":
+        seekToTime(audio.currentTime + SEEK_STEP);
+        break;
+      case "ArrowLeft":
+      case "ArrowDown":
+        seekToTime(audio.currentTime - SEEK_STEP);
+        break;
+      case "Home":
+        seekToTime(0);
+        break;
+      case "End":
+        seekToTime(audio.duration);
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  });
 
   play.addEventListener("click", () => (audio.paused ? begin() : audio.pause()));
   previous.addEventListener("click", () => skip(-1));
@@ -149,7 +283,7 @@ export function musicSection(): HTMLElement {
           { class: "now" },
           counter,
           h("div", { class: "now-track" }, art, h("div", {}, artist, title)),
-          h("div", { class: "wave", "aria-hidden": "true" }, ...bars),
+          wave,
           h("div", { class: "times" }, passed, left),
         ),
         h("div", { class: "queue" }, h("p", {}, "Up next"), ...rows),

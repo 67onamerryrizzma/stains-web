@@ -99,7 +99,7 @@ const fullName = (parent: string, name: string) =>
   name === parent || name.startsWith(`${parent} `) ? name : `${parent} ${name}`;
 
 function copyButton(text: string): HTMLElement {
-  const btn = h("button", { type: "button", class: "copy", "aria-label": `Copy ${text}`, title: "Copy usage" });
+  const btn = h("button", { type: "button", class: "cmd-copy", "aria-label": `Copy ${text}`, title: "Copy usage" });
   btn.append(icon("copy"));
   let timer: number | undefined;
   btn.addEventListener("click", async () => {
@@ -110,55 +110,55 @@ function copyButton(text: string): HTMLElement {
       ok = false;
     }
     btn.replaceChildren(ok ? icon("check") : document.createTextNode("Failed"));
-    btn.classList.toggle("done", ok);
+    btn.classList.toggle("is-done", ok);
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       btn.replaceChildren(icon("copy"));
-      btn.classList.remove("done");
+      btn.classList.remove("is-done");
     }, 1500);
   });
   return btn;
 }
 
-const section = (title: string, body: HTMLElement) => h("div", {}, h("p", { class: "label" }, title), body);
-const none = () => h("p", { class: "none" }, "none");
-const chips = (items: HTMLElement[]) => h("div", { class: "chips" }, ...items);
+const section = (title: string, body: HTMLElement) => h("div", {}, h("p", { class: "cmd-label" }, title), body);
+const none = () => h("p", { class: "cmd-none" }, "none");
+const chips = (items: HTMLElement[]) => h("div", { class: "cmd-chips" }, ...items);
 
 function card(c: Command, name = c.name): HTMLElement {
   const id = slugify(name);
   const args = parseArgs(c.usage).map((a) => {
-    const chip = h("span", { class: `arg ${a.optional ? "optional" : "required"}`, title: a.optional ? "optional" : "required" }, a.name);
-    if (a.def) chip.append(h("span", { class: "def" }, ` = ${a.def}`));
+    const chip = h("span", { class: `cmd-arg ${a.optional ? "is-optional" : "is-required"}`, title: a.optional ? "optional" : "required" }, a.name);
+    if (a.def) chip.append(h("span", { class: "cmd-def" }, ` = ${a.def}`));
     return chip;
   });
 
   const el = h(
     "li",
-    { class: "command", id },
+    { class: "cmd-card", id },
     h(
       "div",
-      { class: "top" },
-      h("div", { class: "title" }, h("h3", {}, name), copyButton(c.usage)),
+      { class: "cmd-top" },
+      h("div", { class: "cmd-title" }, h("h3", {}, name), copyButton(c.usage)),
       c.description || c.premium
         ? h(
             "p",
-            { class: "desc" },
-            c.premium ? h("img", { class: "premium-icon", src: PREMIUM_ICON, alt: "Premium", title: "Premium", draggable: "false" }) : null,
+            { class: "cmd-desc" },
+            c.premium ? h("img", { class: "cmd-premium", src: PREMIUM_ICON, alt: "Premium", title: "Premium", draggable: "false" }) : null,
             c.description,
           )
         : null,
     ),
     h(
       "div",
-      { class: "bottom" },
+      { class: "cmd-bottom" },
       section("arguments", args.length ? chips(args) : none()),
       c.permissions
-        ? section("permissions", c.permissions.length ? chips(c.permissions.map((p) => h("span", { class: "perm" }, p))) : none())
+        ? section("permissions", c.permissions.length ? chips(c.permissions.map((p) => h("span", { class: "cmd-perm" }, p))) : none())
         : null,
-      c.aliases.length ? section("aliases", chips(c.aliases.map((a) => h("span", { class: "alias" }, a)))) : null,
+      c.aliases.length ? section("aliases", chips(c.aliases.map((a) => h("span", { class: "cmd-alias" }, a)))) : null,
     ),
   );
-  if (location.hash.slice(1) === id) el.classList.add("highlighted");
+  if (location.hash.slice(1) === id) el.classList.add("is-highlighted");
   return el;
 }
 
@@ -178,9 +178,9 @@ export function renderCommands(main: HTMLElement): void {
 
   const input = h("input", { id: "q", type: "search", placeholder: "Search commands", autocomplete: "off", spellcheck: "false" });
   input.value = query;
-  const filters = h("div", { class: "filters", role: "group", "aria-label": "Category" });
-  const summary = h("p", { class: "summary", role: "status" }, "Loading commands…");
-  const results = h("ul", { class: "commands" });
+  const filters = h("div", { class: "cmd-filters", role: "group", "aria-label": "Category" });
+  const summary = h("p", { class: "cmd-summary", role: "status" }, "Loading commands…");
+  const results = h("ul", { class: "cmd-grid" });
 
   main.append(
     h(
@@ -189,18 +189,18 @@ export function renderCommands(main: HTMLElement): void {
       h("h1", {}, "Commands"),
       h(
         "div",
-        { class: "browser" },
+        { class: "cmd-browser" },
         filters,
         h(
           "div",
-          { class: "panel" },
+          { class: "cmd-panel" },
           h(
             "div",
-            { class: "prompt" },
-            h("span", { class: "prefix", "aria-hidden": "true" }, DEFAULT_PREFIX),
+            { class: "cmd-prompt" },
+            h("span", { class: "cmd-prefix", "aria-hidden": "true" }, DEFAULT_PREFIX),
             h("label", { for: "q", class: "sr-only" }, "Search commands"),
             input,
-            h("kbd", { class: "kbd", "aria-hidden": "true" }, "/"),
+            h("kbd", { class: "cmd-kbd", "aria-hidden": "true" }, "/"),
           ),
           summary,
           results,
@@ -265,7 +265,7 @@ export function renderCommands(main: HTMLElement): void {
   const filter = (slug: string, name: string, count: number) => {
     const b = h(
       "button",
-      { type: "button", "data-group": slug },
+      { type: "button", class: "cmd-cat", "data-group": slug },
       icon(slug ? categoryIcon(slug, name) : "grid", 18),
       h("span", {}, name),
       h("small", {}, String(count)),

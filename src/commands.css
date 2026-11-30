@@ -1,3 +1,6 @@
+/* Commands page. Everything is scoped under .page so it beats the old card styles.
+   Colors derive from currentColor so it works in light and dark.
+   Set --cmd-accent to your brand color if you want to override the blue. */
 .page {
   --cmd-accent: var(--accent, #4f9cf9);
   --cmd-line: color-mix(in srgb, currentColor 14%, transparent);
@@ -7,22 +10,23 @@
 }
 
 /* Layout */
-.browser {
+.page .browser {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 40px;
   align-items: start;
 }
+.page .panel { min-width: 0; }
 
 /* Categories */
-.filters {
+.page .filters {
   position: sticky;
   top: 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.filters button {
+.page .filters button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -31,40 +35,42 @@
   border: 0;
   border-radius: 6px;
   background: none;
+  box-shadow: none;
   color: var(--cmd-dim);
   font: inherit;
   font-size: .92rem;
   text-align: left;
   cursor: pointer;
 }
-.filters button svg { flex: none; }
-.filters button small {
+.page .filters button svg { flex: none; }
+.page .filters button small {
   margin-left: auto;
   font-size: .75rem;
   font-variant-numeric: tabular-nums;
   opacity: .8;
 }
-.filters button:hover { background: var(--cmd-hover); color: inherit; }
-.filters button[aria-pressed="true"] {
+.page .filters button:hover { background: var(--cmd-hover); color: inherit; }
+.page .filters button[aria-pressed="true"] {
   background: var(--cmd-hover);
   color: inherit;
   box-shadow: inset 2px 0 0 var(--cmd-accent);
 }
-.filters button[aria-pressed="true"] svg { color: var(--cmd-accent); }
-.filters button:focus-visible { outline: 2px solid var(--cmd-accent); outline-offset: 1px; }
+.page .filters button[aria-pressed="true"] svg { color: var(--cmd-accent); }
+.page .filters button:focus-visible { outline: 2px solid var(--cmd-accent); outline-offset: 1px; }
 
 /* Search */
-.prompt {
+.page .prompt {
   position: relative;
   display: flex;
   align-items: center;
   padding: 0 12px;
   border: 1px solid var(--cmd-line);
   border-radius: 8px;
+  background: none;
 }
-.prompt:focus-within { border-color: var(--cmd-accent); }
-.prompt .prefix { font-family: var(--cmd-mono); color: var(--cmd-dim); }
-.prompt input {
+.page .prompt:focus-within { border-color: var(--cmd-accent); }
+.page .prompt .prefix { font-family: var(--cmd-mono); color: var(--cmd-dim); }
+.page .prompt input {
   flex: 1;
   min-width: 0;
   padding: 12px 10px;
@@ -74,50 +80,67 @@
   font: inherit;
   outline: none;
 }
-.kbd {
+.page .kbd {
   min-width: 22px;
   padding: 1px 6px;
   border: 1px solid var(--cmd-line);
   border-radius: 4px;
+  background: none;
   font: .75rem/1.5 var(--cmd-mono);
   color: var(--cmd-dim);
   text-align: center;
   pointer-events: none;
 }
-.prompt:focus-within .kbd { display: none; }
+.page .prompt:focus-within .kbd { display: none; }
 
-.summary { margin: 14px 0; font-size: .85rem; color: var(--cmd-dim); }
+.page .summary { margin: 14px 0; font-size: .85rem; color: var(--cmd-dim); }
 
-/* Command list: flat rows, no boxes */
-.commands {
+/* Command list: one column of flat rows, no boxes */
+.page .commands {
+  display: block;
+  grid-template-columns: none;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--cmd-line);
 }
-.command {
+.page .command,
+.page .sub {
   display: grid;
   gap: 6px;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.page .command::before,
+.page .command::after { content: none; }
+.page .command {
   padding: 16px 12px;
   border-bottom: 1px solid var(--cmd-line);
 }
-.command:hover { background: var(--cmd-hover); }
+.page .command:hover { background: var(--cmd-hover); }
 
-.command-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
-.command-head h3 {
+.page .command p { margin: 0; }
+
+.page .command-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.page .command-head h3 {
   margin: 0;
   font: 600 1rem/1.3 var(--cmd-mono);
   overflow-wrap: anywhere;
 }
-.command-head .prefix { font-weight: 400; color: var(--cmd-dim); }
+.page .command-head .prefix { font-weight: 400; color: var(--cmd-dim); }
 
-.premium {
+.page .premium {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 1px 6px;
   border: 1px solid color-mix(in srgb, #e8b64a 45%, transparent);
   border-radius: 4px;
+  background: none;
   font-size: .68rem;
   font-weight: 600;
   letter-spacing: .04em;
@@ -125,7 +148,7 @@
   color: #e8b64a;
 }
 
-.copy {
+.page .copy {
   display: grid;
   place-items: center;
   min-width: 30px;
@@ -135,41 +158,47 @@
   border: 0;
   border-radius: 6px;
   background: none;
+  box-shadow: none;
   color: var(--cmd-dim);
   font-size: .75rem;
   cursor: pointer;
   opacity: 0;
 }
-:is(.command, .sub):hover > .command-head .copy,
-.copy:focus-visible,
-.copy.done { opacity: 1; }
-.copy:hover { background: var(--cmd-hover); color: inherit; }
-.copy.done { color: #4ade80; }
-@media (hover: none) { .copy { opacity: 1; } }
+.page :is(.command, .sub):hover > .command-head .copy,
+.page .copy:focus-visible,
+.page .copy.done { opacity: 1; }
+.page .copy:hover { background: var(--cmd-hover); color: inherit; }
+.page .copy.done { color: #4ade80; }
+@media (hover: none) { .page .copy { opacity: 1; } }
 
-.desc { margin: 0; line-height: 1.5; opacity: .85; }
+.page .desc { font-size: .92rem; line-height: 1.5; opacity: .85; }
 
-.usage {
+.page .usage {
+  display: inline-block;
   justify-self: start;
+  max-width: 100%;
   padding: 2px 8px;
+  border: 0;
   border-radius: 4px;
   background: var(--cmd-hover);
   font: .82rem/1.6 var(--cmd-mono);
   color: var(--cmd-dim);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.meta {
+.page .meta {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 18px;
-  margin: 0;
   font-size: .8rem;
   color: var(--cmd-dim);
 }
-.meta b { margin-right: 6px; font-weight: 500; color: inherit; opacity: .7; }
+.page .meta b { margin-right: 6px; font-weight: 500; color: inherit; opacity: .7; }
 
 /* Subcommands */
-.subs summary {
+.page .subs { padding: 0; border: 0; background: none; }
+.page .subs summary {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -179,33 +208,37 @@
   list-style: none;
   user-select: none;
 }
-.subs summary::-webkit-details-marker { display: none; }
-.subs summary svg { transition: transform .15s; }
-.subs[open] summary svg { transform: rotate(90deg); }
-.subs summary:hover { color: inherit; }
+.page .subs summary::-webkit-details-marker { display: none; }
+.page .subs summary::marker { content: ""; }
+.page .subs summary::before,
+.page .subs summary::after { content: none; display: none; }
+.page .subs summary svg { transition: transform .15s; }
+.page .subs[open] summary svg { transform: rotate(90deg); }
+.page .subs summary:hover { color: inherit; }
 
-.subs > ul {
+.page .subs > ul {
   display: grid;
   gap: 2px;
   margin: 10px 0 0 8px;
   padding: 0 0 0 14px;
+  border: 0;
   border-left: 1px solid var(--cmd-line);
   list-style: none;
 }
-.sub { display: grid; gap: 4px; padding: 10px; border-radius: 6px; }
-.sub:hover { background: var(--cmd-hover); }
-.sub .command-head h3 { font-size: .9rem; }
+.page .sub { padding: 10px; border-radius: 6px; gap: 4px; }
+.page .sub:hover { background: var(--cmd-hover); }
+.page .sub .command-head h3 { font-size: .9rem; }
 
 /* Mobile: categories become a scrolling strip */
 @media (max-width: 760px) {
-  .browser { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .filters {
+  .page .browser { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .page .filters {
     position: static;
     flex-direction: row;
     overflow-x: auto;
     gap: 6px;
     padding-bottom: 4px;
   }
-  .filters button { width: auto; white-space: nowrap; border: 1px solid var(--cmd-line); }
-  .filters button[aria-pressed="true"] { box-shadow: none; border-color: var(--cmd-accent); }
+  .page .filters button { width: auto; white-space: nowrap; border: 1px solid var(--cmd-line); }
+  .page .filters button[aria-pressed="true"] { box-shadow: none; border-color: var(--cmd-accent); }
 }

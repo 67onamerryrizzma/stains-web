@@ -95,11 +95,11 @@
 
 .page .summary { margin: 14px 0; font-size: .85rem; color: var(--cmd-dim); }
 
-/* Command list: card grid */
+/* Command cards */
 .page .commands {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
   align-items: start;
   margin: 0;
   padding: 0;
@@ -107,101 +107,93 @@
   border: 0;
 }
 .page .command {
-  display: grid;
-  gap: 8px;
+  display: block;
+  min-width: 0;
   margin: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line, rgb(255 255 255 / .08));
+  border-radius: 24px;
+  background: #101012;
   box-shadow: none;
+  scroll-margin-top: 7rem;
+  transition: border-color .15s;
 }
 .page .command::before,
 .page .command::after { content: none; }
-.page .command {
-  min-width: 0;
-  padding: 18px;
-  border: 1px solid var(--cmd-line);
-  border-radius: 12px;
-  background: color-mix(in srgb, currentColor 3%, transparent);
-  transition: border-color .15s, background .15s;
-}
-.page .command:hover {
-  border-color: color-mix(in srgb, var(--cmd-accent) 55%, transparent);
-  background: var(--cmd-hover);
-}
+.page .command:hover { border-color: rgb(255 255 255 / .15); }
+.page .command.highlighted { border-color: color-mix(in srgb, var(--cmd-accent) 60%, transparent); }
 
-.page .command p { margin: 0; }
-
-.page .command-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
-.page .command-head h3 {
+.page .command .top { padding: 24px 24px 20px; }
+.page .command .title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.page .command h3 {
   margin: 0;
-  font: 600 1rem/1.3 var(--cmd-mono);
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.01em;
   overflow-wrap: anywhere;
 }
-.page .command-head .prefix { font-weight: 400; color: var(--cmd-dim); }
-
-.page .premium {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
-  border: 1px solid color-mix(in srgb, #e8b64a 45%, transparent);
-  border-radius: 4px;
-  background: none;
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: #e8b64a;
+.page .command .desc { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted, #a1a1aa); }
+.page .command .premium-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -2px;
 }
 
 .page .copy {
   display: grid;
   place-items: center;
-  min-width: 30px;
-  height: 30px;
-  margin-left: auto;
+  flex: none;
+  min-width: 32px;
+  height: 32px;
+  margin: -4px -6px 0 0;
   padding: 0 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: none;
   box-shadow: none;
-  color: var(--cmd-dim);
+  color: #71717a;
   font-size: .75rem;
   cursor: pointer;
-  opacity: 0;
 }
-.page .command:hover > .command-head .copy,
-.page .copy:focus-visible,
-.page .copy.done { opacity: 1; }
-.page .copy:hover { background: var(--cmd-hover); color: inherit; }
+.page .copy:hover,
+.page .copy:focus-visible { background: rgb(255 255 255 / .07); color: inherit; }
 .page .copy.done { color: #4ade80; }
-@media (hover: none) { .page .copy { opacity: 1; } }
 
-.page .desc { font-size: .92rem; line-height: 1.5; opacity: .85; }
+.page .command .bottom {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  border-top: 1px solid var(--line, rgb(255 255 255 / .08));
+}
+.page .command .label { margin: 0; font-size: 15px; color: #a1a1aa; }
+.page .command .none { margin: 10px 0 0; font-size: 15px; }
+.page .command .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
-.page .usage {
-  display: inline-block;
-  justify-self: start;
+.page .command .arg,
+.page .command .perm,
+.page .command .alias {
   max-width: 100%;
-  padding: 2px 8px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--cmd-hover);
-  font: .82rem/1.6 var(--cmd-mono);
-  color: var(--cmd-dim);
-  white-space: normal;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: .875rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
-
-.page .meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 18px;
-  font-size: .8rem;
-  color: var(--cmd-dim);
+.page .command .arg { font-style: italic; }
+.page .command .arg.required { background: rgb(255 255 255 / .07); }
+.page .command .arg.optional {
+  padding: 5px 11px;
+  border: 1px dashed rgb(255 255 255 / .15);
+  color: var(--muted, #a1a1aa);
 }
-.page .meta b { margin-right: 6px; font-weight: 500; color: inherit; opacity: .7; }
+.page .command .arg .def { font-style: normal; color: #71717a; }
+.page .command .perm { background: #1d1d20; font-weight: 500; }
+.page .command .alias { background: rgb(255 255 255 / .07); }
 
 /* Mobile: categories become a scrolling strip */
 @media (max-width: 760px) {

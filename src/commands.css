@@ -104,7 +104,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  align-items: stretch;
+  align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -169,13 +169,13 @@
 
 .cmd-bottom {
   display: grid;
-  gap: 20px;
-  padding: 24px;
+  gap: 16px;
+  padding: 20px 24px 24px;
   border-top: 1px solid var(--cmd-line);
 }
 .cmd-label { margin: 0; padding: 0; font-size: 15px; color: var(--cmd-muted); }
-.cmd-none { margin: 10px 0 0; padding: 0; font-size: 15px; }
-.cmd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.cmd-none { margin: 8px 0 0; padding: 0; font-size: 15px; }
+.cmd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 
 .cmd-arg,
 .cmd-perm,
@@ -189,7 +189,13 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.cmd-arg { font-style: italic; }
+.cmd-arg {
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .cmd-arg.is-required { background: var(--cmd-chip); }
 .cmd-arg.is-optional {
   padding: 5px 11px;

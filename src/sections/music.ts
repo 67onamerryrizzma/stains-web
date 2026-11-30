@@ -3,12 +3,18 @@ import { h, optionalImage } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { sectionHead } from "./head";
 
-// Add cover images as public/music/1.jpg to 6.jpg, in this order.
+type Track = {
+  title: string;
+  artist: string;
+  src: string;
+  cover: string;
+};
+
 const TRACKS: Track[] = [
   { title: "#getdrained #101", artist: "*67", src: "https://stains.bot/music/getdrained.mp3", cover: "https://stains.bot/music/covers/getdrained.jpg" },
   { title: "FATHER (feat. Travis Scott)", artist: "Kanye West", src: "https://stains.bot/music/FATHER.mp3", cover: "https://stains.bot/music/covers/FATHER.jpg" },
   { title: "RAGING WOLF", artist: "Sematary", src: "https://stains.bot/music/RAGING.mp3", cover: "https://stains.bot/music/covers/RAGING.jpg" },
-  { title: "classified", artist: "selectkill", src: "/music/classified.mp3", cover: "https://stains.bot/music/covers/classified.jpg" },
+  { title: "classified", artist: "selectkill", src: "https://stains.bot/music/classified.mp3", cover: "https://stains.bot/music/covers/classified.jpg" },
   { title: "its easier to talk to uu in my head, i like that version of you more instead", artist: "wifiskeleton", src: "https://stains.bot/music/easier.mp3", cover: "https://stains.bot/music/covers/easier.jpg" },
   { title: "drama (feat. luvbackpack)", artist: "osquinn", src: "https://stains.bot/music/drama.mp3", cover: "https://cdn.stains.rocks/stains-l41qc80fnb.jpg" },
 ];
@@ -25,8 +31,8 @@ const BARS = 90;
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-function cover(i: number, className: string): HTMLElement {
-  return h("span", { class: `cover ${className}` }, optionalImage(`/music/${i + 1}.jpg`, ""));
+function cover(src: string, className: string): HTMLElement {
+  return h("span", { class: `cover ${className}` }, optionalImage(src, ""));
 }
 
 function control(label: string, name: Parameters<typeof icon>[0], className = ""): HTMLButtonElement {
@@ -63,7 +69,7 @@ export function musicSection(): HTMLElement {
     const row = h(
       "button",
       { type: "button", class: "track" },
-      cover(i, "small"),
+      cover(t.cover, "small"),
       h("span", {}, h("strong", {}, t.title), h("small", {}, t.artist)),
     );
     row.addEventListener("click", () => select(i));
@@ -98,7 +104,7 @@ export function musicSection(): HTMLElement {
     elapsed = 0;
     const track = TRACKS[current]!;
     counter.textContent = `${current + 1} of ${TRACKS.length}`;
-    art.replaceChildren(cover(current, "large"));
+    art.replaceChildren(cover(track.cover, "large"));
     artist.textContent = track.artist;
     title.textContent = track.title;
     rows.forEach((row, n) => row.setAttribute("aria-current", String(n === current)));

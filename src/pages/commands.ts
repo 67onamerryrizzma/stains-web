@@ -1,6 +1,7 @@
 import { DEFAULT_PREFIX, SUPPORT_URL } from "@/config";
 import { fetchCommands, totalCount, type Command, type Group } from "@/lib/api";
 import { h, link } from "@/lib/dom";
+import "@/commands.css";
 
 const plural = (n: number) => `${n} ${n === 1 ? "command" : "commands"}`;
 

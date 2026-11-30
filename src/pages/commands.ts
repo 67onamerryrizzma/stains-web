@@ -1,7 +1,6 @@
 import { DEFAULT_PREFIX, SUPPORT_URL } from "@/config";
 import { fetchCommands, totalCount, type Command, type Group } from "@/lib/api";
 import { h, link } from "@/lib/dom";
-import "@/commands.css";
 
 const plural = (n: number) => `${n} ${n === 1 ? "command" : "commands"}`;
 
@@ -116,25 +115,15 @@ function heading(name: string, premium: boolean): HTMLElement {
   );
 }
 
-function row(c: Command, q: string): HTMLElement {
-  const el = h("li", { class: "command" }, heading(c.name, c.premium), ...details(c));
-  if (c.subcommands.length) {
-    const n = c.subcommands.length;
-    const box = h(
-      "details",
-      { class: "subs" },
-      h("summary", {}, icon("chevron", 18), `${n} ${n === 1 ? "subcommand" : "subcommands"}`),
-      h(
-        "ul",
-        {},
-        ...c.subcommands.map((s) => h("li", { class: "sub" }, heading(fullName(c.name, s.name), s.premium), ...details(s))),
-      ),
-    );
-    // Open the list when the search only matched something inside it.
-    box.open = q !== "" && !matches(c, q) && c.subcommands.some((s) => matches(s, q));
-    el.append(box);
-  }
-  return el;
+const card = (c: Command, name = c.name): HTMLElement =>
+  h("li", { class: "command" }, heading(name, c.premium), ...details(c));
+
+/** One card for the command, then one card per subcommand. */
+function cards(c: Command, q: string): HTMLElement[] {
+  const subs = c.subcommands
+    .map((s) => ({ s, name: fullName(c.name, s.name) }))
+    .filter(({ s, name }) => !q || matches({ ...s, name }, q));
+  return [...(!q || matches(c, q) ? [card(c)] : []), ...subs.map(({ s, name }) => card(s, name))];
 }
 
 export function renderCommands(main: HTMLElement): void {
@@ -182,8 +171,8 @@ export function renderCommands(main: HTMLElement): void {
     const shown = groups
       .filter((g) => !selected || g.slug === selected)
       .flatMap((g) => g.commands)
-      .filter((c) => !q || matches(c, q) || c.subcommands.some((s) => matches(s, q)));
-    results.replaceChildren(...shown.map((c) => row(c, q)));
+      .flatMap((c) => cards(c, q));
+    results.replaceChildren(...shown);
 
     const unfiltered = !q && !selected;
     summary.textContent = shown.length

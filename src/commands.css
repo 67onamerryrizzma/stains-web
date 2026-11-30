@@ -95,20 +95,21 @@
 
 .page .summary { margin: 14px 0; font-size: .85rem; color: var(--cmd-dim); }
 
-/* Command list: one column of flat rows, no boxes */
+/* Command list: card grid */
 .page .commands {
-  display: block;
-  grid-template-columns: none;
-  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--cmd-line);
+  border: 0;
 }
 .page .command,
 .page .sub {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   background: none;
   border: 0;
@@ -118,10 +119,17 @@
 .page .command::before,
 .page .command::after { content: none; }
 .page .command {
-  padding: 16px 12px;
-  border-bottom: 1px solid var(--cmd-line);
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--cmd-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  transition: border-color .15s, background .15s;
 }
-.page .command:hover { background: var(--cmd-hover); }
+.page .command:hover {
+  border-color: color-mix(in srgb, var(--cmd-accent) 55%, transparent);
+  background: var(--cmd-hover);
+}
 
 .page .command p { margin: 0; }
 

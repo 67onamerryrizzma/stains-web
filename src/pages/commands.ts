@@ -128,7 +128,7 @@ const chips = (items: HTMLElement[]) => h("div", { class: "cmd-chips" }, ...item
 function card(c: Command, name = c.name): HTMLElement {
   const id = slugify(name);
   const args = parseArgs(c.usage).map((a) => {
-    const chip = h("span", { class: `cmd-arg ${a.optional ? "is-optional" : "is-required"}`, title: a.optional ? "optional" : "required" }, a.name);
+    const chip = h("span", { class: `cmd-arg ${a.optional ? "is-optional" : "is-required"}`, title: `${a.optional ? "optional" : "required"}: ${a.def ? `${a.name} = ${a.def}` : a.name}` }, a.name);
     if (a.def) chip.append(h("span", { class: "cmd-def" }, ` = ${a.def}`));
     return chip;
   });

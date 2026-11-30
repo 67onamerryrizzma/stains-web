@@ -1,3 +1,4 @@
+import "@/commands.css";
 import { DEFAULT_PREFIX, SUPPORT_URL } from "@/config";
 import { fetchCommands, slugify, totalCount, type Command, type Group } from "@/lib/api";
 import { h, link } from "@/lib/dom";

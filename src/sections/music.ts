@@ -1,4 +1,4 @@
-/* A visual preview of the music player. It plays no audio. */
+/* A music player that plays each track's audio and shows its artwork. */
 import { h, optionalImage } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { sectionHead } from "./head";
@@ -26,10 +26,12 @@ const SERVICES: [string, string][] = [
   ["Apple Music", "#fa3d55"],
   ["SoundCloud", "#ff6a1a"],
 ];
-const LENGTH = 80; // preview length in seconds
 const BARS = 90;
 
-const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const time = (s: number) => {
+  const safe = Number.isFinite(s) && s > 0 ? s : 0;
+  return `${Math.floor(safe / 60)}:${String(Math.floor(safe % 60)).padStart(2, "0")}`;
+};
 
 function cover(src: string, className: string): HTMLElement {
   return h("span", { class: `cover ${className}` }, optionalImage(src, ""));
@@ -43,9 +45,10 @@ function control(label: string, name: Parameters<typeof icon>[0], className = ""
 
 export function musicSection(): HTMLElement {
   let current = 0;
-  let elapsed = 0;
-  let timer: number | undefined;
   let shuffle = false;
+
+  const audio = new Audio();
+  audio.preload = "metadata";
 
   const counter = h("p", { class: "counter" });
   const art = h("div", {});
@@ -59,7 +62,7 @@ export function musicSection(): HTMLElement {
   const passed = h("span", {});
   const left = h("span", {});
 
-  const play = control("Play preview", "play", "play");
+  const play = control("Play", "play", "play");
   const previous = control("Previous track", "previous");
   const next = control("Next track", "next");
   const mix = control("Shuffle", "shuffle");
@@ -72,58 +75,64 @@ export function musicSection(): HTMLElement {
       cover(t.cover, "small"),
       h("span", {}, h("strong", {}, t.title), h("small", {}, t.artist)),
     );
-    row.addEventListener("click", () => select(i));
+    row.addEventListener("click", () => select(i, true));
     return row;
   });
 
   const progress = () => {
-    bars.forEach((bar, i) => bar.classList.toggle("on", i / BARS < elapsed / LENGTH));
-    passed.textContent = time(elapsed);
-    left.textContent = `-${time(LENGTH - elapsed)}`;
+    const duration = audio.duration;
+    const ratio = Number.isFinite(duration) && duration > 0 ? audio.currentTime / duration : 0;
+    bars.forEach((bar, i) => bar.classList.toggle("on", i / BARS < ratio));
+    passed.textContent = time(audio.currentTime);
+    left.textContent = `-${time(Number.isFinite(duration) ? duration - audio.currentTime : 0)}`;
   };
 
-  const stop = () => {
-    clearInterval(timer);
-    timer = undefined;
-    play.replaceChildren(icon("play"));
-    play.setAttribute("aria-label", "Play preview");
+  const setPlaying = (playing: boolean) => {
+    play.replaceChildren(icon(playing ? "pause" : "play"));
+    play.setAttribute("aria-label", playing ? "Pause" : "Play");
   };
 
-  const start = () => {
-    play.replaceChildren(icon("pause"));
-    play.setAttribute("aria-label", "Pause preview");
-    timer = window.setInterval(() => {
-      elapsed += 0.25;
-      if (elapsed >= LENGTH) skip(1);
-      else progress();
-    }, 250);
+  const begin = () => {
+    audio.play().catch(() => setPlaying(false));
   };
 
-  function select(i: number): void {
+  // `shouldPlay` defaults to keeping whatever state the player is in now.
+  function select(i: number, shouldPlay = !audio.paused): void {
     current = (i + TRACKS.length) % TRACKS.length;
-    elapsed = 0;
     const track = TRACKS[current]!;
+    audio.src = track.src;
+    audio.currentTime = 0;
     counter.textContent = `${current + 1} of ${TRACKS.length}`;
     art.replaceChildren(cover(track.cover, "large"));
     artist.textContent = track.artist;
     title.textContent = track.title;
     rows.forEach((row, n) => row.setAttribute("aria-current", String(n === current)));
     progress();
+    if (shouldPlay) begin();
+    else setPlaying(false);
   }
 
-  function skip(step: number): void {
+  function skip(step: number, shouldPlay?: boolean): void {
     const random = 1 + Math.floor(Math.random() * (TRACKS.length - 1));
-    select(current + (shuffle ? random : step));
+    select(current + (shuffle ? random : step), shouldPlay);
   }
 
-  play.addEventListener("click", () => (timer === undefined ? start() : stop()));
+  audio.addEventListener("timeupdate", progress);
+  audio.addEventListener("loadedmetadata", progress);
+  audio.addEventListener("durationchange", progress);
+  audio.addEventListener("play", () => setPlaying(true));
+  audio.addEventListener("pause", () => setPlaying(false));
+  audio.addEventListener("error", () => setPlaying(false));
+  audio.addEventListener("ended", () => skip(1, true));
+
+  play.addEventListener("click", () => (audio.paused ? begin() : audio.pause()));
   previous.addEventListener("click", () => skip(-1));
   next.addEventListener("click", () => skip(1));
   mix.addEventListener("click", () => {
     shuffle = !shuffle;
     mix.setAttribute("aria-pressed", String(shuffle));
   });
-  select(0);
+  select(0, false);
 
   return h(
     "section",
@@ -144,7 +153,7 @@ export function musicSection(): HTMLElement {
           h("div", { class: "times" }, passed, left),
         ),
         h("div", { class: "queue" }, h("p", {}, "Up next"), ...rows),
-        h("div", { class: "controls" }, mix, h("div", {}, previous, play, next), h("span", { class: "silent" }, "Preview has no sound")),
+        h("div", { class: "controls" }, mix, h("div", {}, previous, play, next), h("span", { class: "silent" })),
       ),
       h(
         "ul",

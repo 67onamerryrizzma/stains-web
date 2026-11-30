@@ -7,40 +7,57 @@ const plural = (n: number) => `${n} ${n === 1 ? "command" : "commands"}`;
 const matches = (c: Command, q: string): boolean =>
   [c.name, c.usage, c.description, ...c.aliases].some((s) => s.toLowerCase().includes(q));
 
+/* Filled 24px icons (Material Design Icons, Apache 2.0). */
 const ICONS = {
-  copy: '<path d="M8 3h9a2 2 0 0 1 2 2v11h-2V5H8V3Zm-3 4h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>',
-  check: '<path d="M9.2 16.6 4.9 12.3l-1.9 1.9 6.2 6.2L21 8.6l-1.9-1.9-9.9 9.9Z"/>',
-  star: '<path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.2l1.4-7L2 9.4l7-.8L12 2Z"/>',
-  chevron: '<path d="M8.6 5.6 7.2 7l5 5-5 5 1.4 1.4L15 12 8.6 5.6Z"/>',
-  grid: '<path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/>',
-  cog: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6Z"/>',
-  music: '<path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/>',
-  coin: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15.9V19h-2v-1.1c-1.4-.3-2.5-1.2-2.7-2.7h1.9c.2.7.8 1.1 1.8 1.1 1 0 1.7-.5 1.7-1.2 0-.7-.5-1-1.9-1.4-1.7-.5-3.3-1.1-3.3-2.9 0-1.3 1-2.3 2.5-2.6V6h2v1.1c1.3.3 2.2 1.2 2.4 2.5h-1.9c-.2-.6-.7-1-1.5-1-.9 0-1.5.4-1.5 1 0 .6.5.9 1.8 1.3 1.9.6 3.4 1.1 3.4 3 0 1.4-1.1 2.4-2.8 2.7Z"/>',
-  gamepad: '<path d="M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1ZM10 12H8v2H6v-2H4v-2h2V8h2v2h2v2Zm5.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>',
-  heart: '<path d="M12 21.4 10.6 20.1C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.6L12 21.4Z"/>',
-  smile: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM8.5 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 18c-2.3 0-4.3-1.4-5.1-3.5h10.2C16.3 16.6 14.3 18 12 18Z"/>',
-  shield: '<path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4Z"/>',
-  chart: '<path d="M4 20V10h4v10H4Zm6 0V4h4v16h-4Zm6 0v-7h4v7h-4Z"/>',
-  user: '<path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5Z"/>',
-  mic: '<path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z"/>',
-  tag: '<path d="m21.4 11.6-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>',
-  image: '<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5Z"/>',
-  info: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/>',
-  wrench: '<path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z"/>',
-  terminal: '<path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm4.3 4.3-1.4 1.4L8.2 12l-2.3 2.3 1.4 1.4 3.7-3.7-3.7-3.7ZM12 15h6v-2h-6v2Z"/>',
+  copy: "M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z",
+  check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z",
+  star: "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z",
+  chevron: "M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41Z",
+  grid: "M4 8h4V4H4v4Zm6 12h4v-4h-4v4Zm-6 0h4v-4H4v4Zm0-6h4v-4H4v4Zm6 0h4v-4h-4v4Zm6-10v4h4V4h-4Zm-6 4h4V4h-4v4Zm6 6h4v-4h-4v4Zm0 6h4v-4h-4v4Z",
+  cog: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z",
+  music: "M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z",
+  coin: "M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4Z",
+  gamepad: "m21.58 16.09-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66C2.2 17.63 3.39 19 4.94 19c.68 0 1.32-.27 1.8-.75L9 16h6l2.25 2.25c.48.48 1.13.75 1.8.75 1.56 0 2.75-1.37 2.53-2.91ZM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1Zm4-1a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z",
+  heart: "M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z",
+  smile: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2ZM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8Zm3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5Z",
+  shield: "M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Z",
+  chart: "M5 9.2h3V19H5V9.2ZM10.6 5h2.8v14h-2.8V5Zm5.6 8H19v6h-2.8v-6Z",
+  userAdd: "M15 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6Zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z",
+  mic: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3Zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7Z",
+  tag: "M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16Z",
+  image: "M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5Z",
+  info: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z",
+  wrench: "m22.7 19-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z",
+  terminal: "M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 14H4V8h16v10Zm-2-1h-6v-2h6v2ZM7.5 17l-1.41-1.41L8.67 13l-2.58-2.59L7.5 9l4 4-4 4Z",
 } as const;
 
-/** First match wins, so keep the specific ones above the broad ones. */
-const CATEGORY_ICONS: [RegExp, keyof typeof ICONS][] = [
+type IconName = keyof typeof ICONS;
+
+function icon(name: IconName, size = 16): SVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("fill", "currentColor");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
+/** First match wins, so specific rules sit above broad ones. */
+const CATEGORY_ICONS: [RegExp, IconName][] = [
   [/music|lavalink|player/, "music"],
-  [/econom|eco\b|bux|shop|currency/, "coin"],
+  [/econom|\beco\b|bux|shop|currency/, "coin"],
   [/game|casino|gambl/, "gamepad"],
   [/interact|social|roleplay|emote/, "heart"],
   [/fun|meme|animal/, "smile"],
   [/mod|ban|kick|admin|security/, "shield"],
   [/star/, "star"],
   [/level|xp|rank|stat|top/, "chart"],
-  [/welcome|greet|join/, "user"],
+  [/welcome|greet|join/, "userAdd"],
   [/voice|vm/, "mic"],
   [/role|vanity/, "tag"],
   [/image|avatar|pic|media/, "image"],
@@ -49,26 +66,19 @@ const CATEGORY_ICONS: [RegExp, keyof typeof ICONS][] = [
   [/util|tool|misc|general/, "wrench"],
 ];
 
-const categoryIcon = (slug: string, name: string): keyof typeof ICONS => {
+const categoryIcon = (slug: string, name: string): IconName => {
   const s = `${slug} ${name}`.toLowerCase();
   return CATEGORY_ICONS.find(([re]) => re.test(s))?.[1] ?? "terminal";
 };
 
-function icon(name: keyof typeof ICONS, size = 16): SVGElement {
-  const t = document.createElement("template");
-  t.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor" aria-hidden="true">${ICONS[name]}</svg>`;
-  return t.content.firstElementChild as SVGElement;
-}
-
-const tags = (label: string, items: string[]) =>
-  h("p", { class: "meta" }, h("span", { class: "label" }, label), ...items.map((i) => h("code", { class: "tag" }, i)));
-
 function details(c: Command): (HTMLElement | null)[] {
+  const meta: HTMLElement[] = [];
+  if (c.aliases.length) meta.push(h("span", {}, h("b", {}, "Aliases"), c.aliases.join(", ")));
+  if (c.permissions?.length) meta.push(h("span", {}, h("b", {}, "Permissions"), c.permissions.join(", ")));
   return [
     c.description ? h("p", { class: "desc" }, c.description) : null,
     c.usage !== DEFAULT_PREFIX ? h("code", { class: "usage" }, c.usage) : null,
-    c.aliases.length ? tags("Aliases", c.aliases) : null,
-    c.permissions?.length ? tags("Permissions", c.permissions) : null,
+    meta.length ? h("p", { class: "meta" }, ...meta) : null,
   ];
 }
 
@@ -105,14 +115,14 @@ function heading(name: string, premium: boolean): HTMLElement {
   );
 }
 
-function card(c: Command, q: string): HTMLElement {
+function row(c: Command, q: string): HTMLElement {
   const el = h("li", { class: "command" }, heading(c.name, c.premium), ...details(c));
   if (c.subcommands.length) {
     const n = c.subcommands.length;
     const box = h(
       "details",
       { class: "subs" },
-      h("summary", {}, icon("chevron", 14), `${n} ${n === 1 ? "subcommand" : "subcommands"}`),
+      h("summary", {}, icon("chevron", 18), `${n} ${n === 1 ? "subcommand" : "subcommands"}`),
       h(
         "ul",
         {},
@@ -149,8 +159,15 @@ export function renderCommands(main: HTMLElement): void {
         filters,
         h(
           "div",
-          {},
-          h("div", { class: "prompt" }, h("span", { class: "prefix", "aria-hidden": "true" }, DEFAULT_PREFIX), h("label", { for: "q", class: "sr-only" }, "Search commands"), input, h("kbd", { class: "kbd", "aria-hidden": "true" }, "/")),
+          { class: "panel" },
+          h(
+            "div",
+            { class: "prompt" },
+            h("span", { class: "prefix", "aria-hidden": "true" }, DEFAULT_PREFIX),
+            h("label", { for: "q", class: "sr-only" }, "Search commands"),
+            input,
+            h("kbd", { class: "kbd", "aria-hidden": "true" }, "/"),
+          ),
           summary,
           results,
         ),
@@ -165,7 +182,7 @@ export function renderCommands(main: HTMLElement): void {
       .filter((g) => !selected || g.slug === selected)
       .flatMap((g) => g.commands)
       .filter((c) => !q || matches(c, q) || c.subcommands.some((s) => matches(s, q)));
-    results.replaceChildren(...shown.map((c) => card(c, q)));
+    results.replaceChildren(...shown.map((c) => row(c, q)));
 
     const unfiltered = !q && !selected;
     summary.textContent = shown.length
@@ -188,7 +205,7 @@ export function renderCommands(main: HTMLElement): void {
     if (groups.length) update();
   });
 
-  // Press "/" anywhere (outside a text field) to jump to search, Esc clears it.
+  // "/" anywhere outside a text field jumps to search. Esc clears it, then blurs.
   const onKey = (e: KeyboardEvent): void => {
     if (!input.isConnected) return document.removeEventListener("keydown", onKey);
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;

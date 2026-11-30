@@ -4,13 +4,13 @@ import { icon } from "../lib/icons";
 import { sectionHead } from "./head";
 
 // Add cover images as public/music/1.jpg to 6.jpg, in this order.
-const TRACKS = [
-  { title: "#getdrained #101", artist: "*67" },
-  { title: "FATHER (feat. Travis Scott)", artist: "Kanye West" },
-  { title: "RAGING WOLF", artist: "Sematary" },
-  { title: "classified", artist: "selectkill" },
-  { title: "its easier to talk to uu in my head", artist: "wifiskeleton" },
-  { title: "drama (feat. luvbackpack)", artist: "osquinn" },
+const TRACKS: Track[] = [
+  { title: "#getdrained #101", artist: "*67", src: "https://stains.bot/music/getdrained.mp3", cover: "https://stains.bot/music/covers/getdrained.jpg" },
+  { title: "FATHER (feat. Travis Scott)", artist: "Kanye West", src: "https://stains.bot/music/FATHER.mp3", cover: "https://stains.bot/music/covers/FATHER.jpg" },
+  { title: "RAGING WOLF", artist: "Sematary", src: "https://stains.bot/music/RAGING.mp3", cover: "https://stains.bot/music/covers/RAGING.jpg" },
+  { title: "classified", artist: "selectkill", src: "/music/classified.mp3", cover: "https://stains.bot/music/covers/classified.jpg" },
+  { title: "its easier to talk to uu in my head, i like that version of you more instead", artist: "wifiskeleton", src: "https://stains.bot/music/easier.mp3", cover: "https://stains.bot/music/covers/easier.jpg" },
+  { title: "drama (feat. luvbackpack)", artist: "osquinn", src: "https://stains.bot/music/drama.mp3", cover: "https://cdn.stains.rocks/stains-l41qc80fnb.jpg" },
 ];
 const SERVICES: [string, string][] = [
   ["Tidal", "#f4f4f5"],

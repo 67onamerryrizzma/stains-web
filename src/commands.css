@@ -106,8 +106,7 @@
   list-style: none;
   border: 0;
 }
-.page .command,
-.page .sub {
+.page .command {
   display: grid;
   gap: 8px;
   margin: 0;
@@ -172,7 +171,7 @@
   cursor: pointer;
   opacity: 0;
 }
-.page :is(.command, .sub):hover > .command-head .copy,
+.page .command:hover > .command-head .copy,
 .page .copy:focus-visible,
 .page .copy.done { opacity: 1; }
 .page .copy:hover { background: var(--cmd-hover); color: inherit; }
@@ -203,39 +202,6 @@
   color: var(--cmd-dim);
 }
 .page .meta b { margin-right: 6px; font-weight: 500; color: inherit; opacity: .7; }
-
-/* Subcommands */
-.page .subs { padding: 0; border: 0; background: none; }
-.page .subs summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: .85rem;
-  color: var(--cmd-dim);
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-.page .subs summary::-webkit-details-marker { display: none; }
-.page .subs summary::marker { content: ""; }
-.page .subs summary::before,
-.page .subs summary::after { content: none; display: none; }
-.page .subs summary svg { transition: transform .15s; }
-.page .subs[open] summary svg { transform: rotate(90deg); }
-.page .subs summary:hover { color: inherit; }
-
-.page .subs > ul {
-  display: grid;
-  gap: 2px;
-  margin: 10px 0 0 8px;
-  padding: 0 0 0 14px;
-  border: 0;
-  border-left: 1px solid var(--cmd-line);
-  list-style: none;
-}
-.page .sub { padding: 10px; border-radius: 6px; gap: 4px; }
-.page .sub:hover { background: var(--cmd-hover); }
-.page .sub .command-head h3 { font-size: .9rem; }
 
 /* Mobile: categories become a scrolling strip */
 @media (max-width: 760px) {

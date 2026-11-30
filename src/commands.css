@@ -104,7 +104,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -125,19 +125,19 @@
 .cmd-card:hover { border-color: rgb(255 255 255 / .15); }
 .cmd-card.is-highlighted { border-color: color-mix(in srgb, var(--cmd-accent) 60%, transparent); }
 
-.cmd-top { display: block; padding: 24px 24px 20px; }
+.cmd-top { display: block; padding: 20px 20px 16px; }
 .cmd-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .cmd-title h3 {
   margin: 0;
   padding: 0;
   font: inherit;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -.01em;
   overflow-wrap: anywhere;
 }
-.cmd-desc { margin: 8px 0 0; padding: 0; font-size: 15px; line-height: 1.5; color: var(--cmd-muted); }
+.cmd-desc { margin: 6px 0 0; padding: 0; font-size: 14px; line-height: 1.5; color: var(--cmd-muted); }
 .cmd-premium {
   display: inline-block;
   width: 16px;
@@ -150,8 +150,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  min-width: 32px;
-  height: 32px;
+  min-width: 30px;
+  height: 30px;
   margin: -4px -6px 0 0;
   padding: 0 6px;
   border: 0;
@@ -169,23 +169,24 @@
 
 .cmd-bottom {
   display: grid;
-  gap: 16px;
-  padding: 20px 24px 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 20px 20px;
   border-top: 1px solid var(--cmd-line);
 }
-.cmd-label { margin: 0; padding: 0; font-size: 15px; color: var(--cmd-muted); }
-.cmd-none { margin: 8px 0 0; padding: 0; font-size: 15px; }
-.cmd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.cmd-label { margin: 0; padding: 0; font-size: 13px; color: var(--cmd-muted); }
+.cmd-none { margin: 6px 0 0; padding: 0; font-size: 14px; }
+.cmd-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 6px 0 0; }
 
 .cmd-arg,
 .cmd-perm,
 .cmd-alias {
   display: inline-block;
   max-width: 100%;
-  padding: 6px 12px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 8px;
-  font-size: .875rem;
+  font-size: .8125rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -198,7 +199,7 @@
 }
 .cmd-arg.is-required { background: var(--cmd-chip); }
 .cmd-arg.is-optional {
-  padding: 5px 11px;
+  padding: 3px 9px;
   border: 1px dashed rgb(255 255 255 / .15);
   color: var(--cmd-muted);
 }

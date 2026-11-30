@@ -1,5 +1,5 @@
 import { DEFAULT_PREFIX, SUPPORT_URL } from "@/config";
-import { fetchCommands, totalCount, type Command, type Group } from "@/lib/api";
+import { fetchCommands, slugify, totalCount, type Command, type Group } from "@/lib/api";
 import { h, link } from "@/lib/dom";
 
 const plural = (n: number) => `${n} ${n === 1 ? "command" : "commands"}`;
@@ -71,52 +71,85 @@ const categoryIcon = (slug: string, name: string): IconName => {
   return CATEGORY_ICONS.find(([re]) => re.test(s))?.[1] ?? "terminal";
 };
 
-function details(c: Command): (HTMLElement | null)[] {
-  const meta: HTMLElement[] = [];
-  if (c.aliases.length) meta.push(h("span", {}, h("b", {}, "Aliases"), c.aliases.join(", ")));
-  if (c.permissions?.length) meta.push(h("span", {}, h("b", {}, "Permissions"), c.permissions.join(", ")));
-  return [
-    c.description ? h("p", { class: "desc" }, c.description) : null,
-    c.usage !== DEFAULT_PREFIX ? h("code", { class: "usage" }, c.usage) : null,
-    meta.length ? h("p", { class: "meta" }, ...meta) : null,
-  ];
+const PREMIUM_ICON = "https://stains.bot/premium.png";
+
+/** <required>, [optional] and [x=default] tokens from a usage string. */
+function parseArgs(usage: string) {
+  return (usage.match(/<[^>]+>|\[[^\]]+\]/g) ?? []).map((t) => {
+    const optional = t.startsWith("[");
+    const inner = t.slice(1, -1);
+    const m = optional ? inner.match(/^([^=]+)=(.+)$/) : null;
+    return { name: m ? m[1] : inner, def: m?.[2], optional };
+  });
 }
 
 /** Subcommand names may or may not already include the parent's name. */
 const fullName = (parent: string, name: string) =>
   name === parent || name.startsWith(`${parent} `) ? name : `${parent} ${name}`;
 
-function heading(name: string, premium: boolean): HTMLElement {
-  const full = DEFAULT_PREFIX + name;
-  const copy = h("button", { type: "button", class: "copy", "aria-label": `Copy ${full}`, title: "Copy" });
-  copy.append(icon("copy"));
+function copyButton(text: string): HTMLElement {
+  const btn = h("button", { type: "button", class: "copy", "aria-label": `Copy ${text}`, title: "Copy usage" });
+  btn.append(icon("copy"));
   let timer: number | undefined;
-  copy.addEventListener("click", async () => {
+  btn.addEventListener("click", async () => {
     let ok = true;
     try {
-      await navigator.clipboard.writeText(full);
+      await navigator.clipboard.writeText(text);
     } catch {
       ok = false;
     }
-    copy.replaceChildren(ok ? icon("check") : document.createTextNode("Failed"));
-    copy.classList.toggle("done", ok);
+    btn.replaceChildren(ok ? icon("check") : document.createTextNode("Failed"));
+    btn.classList.toggle("done", ok);
     clearTimeout(timer);
     timer = window.setTimeout(() => {
-      copy.replaceChildren(icon("copy"));
-      copy.classList.remove("done");
+      btn.replaceChildren(icon("copy"));
+      btn.classList.remove("done");
     }, 1500);
   });
-  return h(
-    "div",
-    { class: "command-head" },
-    h("h3", {}, h("span", { class: "prefix", "aria-hidden": "true" }, DEFAULT_PREFIX), name),
-    premium ? h("span", { class: "premium" }, icon("star", 12), "Premium") : null,
-    copy,
-  );
+  return btn;
 }
 
-const card = (c: Command, name = c.name): HTMLElement =>
-  h("li", { class: "command" }, heading(name, c.premium), ...details(c));
+const section = (title: string, body: HTMLElement) => h("div", {}, h("p", { class: "label" }, title), body);
+const none = () => h("p", { class: "none" }, "none");
+const chips = (items: HTMLElement[]) => h("div", { class: "chips" }, ...items);
+
+function card(c: Command, name = c.name): HTMLElement {
+  const id = slugify(name);
+  const args = parseArgs(c.usage).map((a) => {
+    const chip = h("span", { class: `arg ${a.optional ? "optional" : "required"}`, title: a.optional ? "optional" : "required" }, a.name);
+    if (a.def) chip.append(h("span", { class: "def" }, ` = ${a.def}`));
+    return chip;
+  });
+
+  const el = h(
+    "li",
+    { class: "command", id },
+    h(
+      "div",
+      { class: "top" },
+      h("div", { class: "title" }, h("h3", {}, name), copyButton(c.usage)),
+      c.description || c.premium
+        ? h(
+            "p",
+            { class: "desc" },
+            c.premium ? h("img", { class: "premium-icon", src: PREMIUM_ICON, alt: "Premium", title: "Premium", draggable: "false" }) : null,
+            c.description,
+          )
+        : null,
+    ),
+    h(
+      "div",
+      { class: "bottom" },
+      section("arguments", args.length ? chips(args) : none()),
+      c.permissions
+        ? section("permissions", c.permissions.length ? chips(c.permissions.map((p) => h("span", { class: "perm" }, p))) : none())
+        : null,
+      c.aliases.length ? section("aliases", chips(c.aliases.map((a) => h("span", { class: "alias" }, a)))) : null,
+    ),
+  );
+  if (location.hash.slice(1) === id) el.classList.add("highlighted");
+  return el;
+}
 
 /** One card for the command, then one card per subcommand. */
 function cards(c: Command, q: string): HTMLElement[] {
